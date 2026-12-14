@@ -1072,8 +1072,10 @@ struct dentry *mount_ns_option(struct file_system_type *fs_type,
 	if (IS_ERR(sb))
 		return ERR_CAST(sb);
 
-	if (!parse_options(data, get_pid_ns(sb->s_fs_info)))
+	if (!parse_options(data, sb->s_fs_info)) {
+		deactivate_locked_super(sb);
 		return ERR_PTR(-EINVAL);
+	}
 
 	if (!sb->s_root) {
 		int err;
