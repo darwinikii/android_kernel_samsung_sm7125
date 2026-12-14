@@ -45,6 +45,8 @@ KBUILD_DEFCONFIG := defconfig
 lseinstr := $(call as-instr,.arch_extension lse,-DCONFIG_AS_LSE=1)
 
 ifeq ($(CONFIG_ARM64_LSE_ATOMICS), y)
+KBUILD_CFLAGS	+= $(call cc-option,-no-integrated-as)
+KBUILD_AFLAGS	+= $(call cc-option,-no-integrated-as)
   ifeq ($(lseinstr),)
 $(warning LSE atomics not supported by binutils)
   endif
@@ -59,6 +61,7 @@ $(warning Detected assembler with broken .inst; disassembly will be unreliable)
 endif
 
 KBUILD_CFLAGS	+= -mgeneral-regs-only $(lseinstr) $(brokengasinst)
+KBUILD_CFLAGS	+= $(call cc-option,-mtune=cortex-a76)
 KBUILD_CFLAGS	+= -fno-asynchronous-unwind-tables
 KBUILD_CFLAGS	+= $(call cc-option, -mpc-relative-literal-loads)
 KBUILD_CFLAGS	+= -fno-pic
