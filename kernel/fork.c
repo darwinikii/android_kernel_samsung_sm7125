@@ -1674,6 +1674,14 @@ const struct file_operations pidfd_fops = {
 #endif
 };
 
+struct pid *pidfd_pid(const struct file *file)
+{
+	if (file->f_op == &pidfd_fops)
+		return file->private_data;
+
+	return ERR_PTR(-EBADF);
+}
+
 #ifdef CONFIG_FIVE
 static int dup_task_integrity(unsigned long clone_flags,
 					struct task_struct *tsk)
